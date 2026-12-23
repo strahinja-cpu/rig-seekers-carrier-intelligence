@@ -106,7 +106,11 @@ def _carrier(con, c: dict, day: str, notes: list[str]) -> int:
             notes.append(f"Name mismatch: research says '{c['legal_name']}', our record says '{row['legal_name']}'. Check identity")
     if c.get("website"):
         con.execute("UPDATE carriers SET website=?, website_domain=?, website_source_url=? WHERE id=?",
-                    (c["website"], n.domain(c["website"]), c.get("website_source_url") or c["website"], carrier_id))
+                    (c["website"], n.domain(c["website"]), c.get("website_source_url"), carrier_id))
+        if not c.get("website_source_url"):
+            notes.append("Website is not proven to belong to this carrier (no website_source_url), so it earns no points")
+    if c.get("phone") and c.get("phone_source_url") and n.phone(c["phone"]):
+        con.execute("UPDATE carriers SET phone=coalesce(phone,?) WHERE id=?", (n.phone(c["phone"]), carrier_id))
     if c.get("docket"):
         con.execute("INSERT OR IGNORE INTO dockets VALUES (?,?,NULL)", (carrier_id, c["docket"]))
     for claim in c.get("fleet_claims", []):
@@ -120,11 +124,15 @@ def _carrier(con, c: dict, day: str, notes: list[str]) -> int:
                WHERE id=? AND (fleet_source IS NULL OR fleet_source NOT LIKE 'FMCSA%')""",
             (claim["power_units"], claim["source_type"], claim["source_url"], claim.get("reported_date"), day, carrier_id))
     for fact in c.get("facts", []):
+        level = fact["evidence_level"]
+        if level == "confirmed" and fact["verification_method"] == "search_excerpt":
+            level = "inferred"
+            notes.append(f"{fact['value']}: downgraded to inferred because the page itself was not read")
         con.execute(
             """INSERT INTO carrier_facts (carrier_id, kind, value, evidence_level, source_url, observed_date)
                VALUES (?,?,?,?,?,?) ON CONFLICT(carrier_id, kind, value) DO UPDATE SET
                  evidence_level=excluded.evidence_level, source_url=excluded.source_url, observed_date=excluded.observed_date""",
-            (carrier_id, fact["kind"], fact["value"], fact["evidence_level"], fact["source_url"], day))
+            (carrier_id, fact["kind"], fact["value"], level, fact["source_url"], day))
     return carrier_id
 
 

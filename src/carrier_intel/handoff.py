@@ -35,8 +35,8 @@ def blockers(p: dict, cfg: Config, as_of: str) -> list[str]:
     c = p["primary_contact"]
     if not c or c["employment_status"] != "verified_current":
         out.append("no primary contact with currently verified employment")
-    elif not (c["email_ok_to_send"] or c["business_phone"]):
-        out.append("no usable business email or phone for the primary contact")
+    elif not profiles.reachable(p):
+        out.append("no usable business email or phone for a decision-maker")
     if not _facts(p):
         out.append("no confirmed fact to base a message on")
     return out

@@ -46,7 +46,7 @@ recency:
   - [180, 0.25]
   # anything older counts 0
 
-undated_factor: 0.25           # news with no publication date
+undated_factor: 0.25           # news or search snippets with no date
 
 inferred_multiplier: 0.4       # evidence that suggests, but does not state, the fact
 

@@ -13,21 +13,25 @@
      "kind": "trailer_type",
      "value": "dry_van",
      "evidence_level": "confirmed",
-     "source_url": "https://prairie.example.com/fleet"
+     "source_url": "https://prairie.example.com/fleet",
+     "verification_method": "page_read"
     },
     {
      "kind": "operating_model",
      "value": "regional",
      "evidence_level": "confirmed",
-     "source_url": "https://prairie.example.com/drivers"
+     "source_url": "https://prairie.example.com/drivers",
+     "verification_method": "page_read"
     },
     {
      "kind": "operating_model",
      "value": "otr",
      "evidence_level": "confirmed",
-     "source_url": "https://prairie.example.com/drivers"
+     "source_url": "https://prairie.example.com/drivers",
+     "verification_method": "page_read"
     }
-   ]
+   ],
+   "website_source_url": "https://prairie.example.com/contact"
   },
   "signals": [
    {
@@ -119,7 +123,8 @@
    "usdot": 99000002,
    "legal_name": "Fictional Big Rig Corp",
    "hq_state": "OH",
-   "website": "https://bigrig.example.com"
+   "website": "https://bigrig.example.com",
+   "website_source_url": "https://bigrig.example.com/contact"
   },
   "signals": [
    {
@@ -163,9 +168,11 @@
      "kind": "trailer_type",
      "value": "reefer",
      "evidence_level": "confirmed",
-     "source_url": "https://coldchain.example.com"
+     "source_url": "https://coldchain.example.com",
+     "verification_method": "page_read"
     }
-   ]
+   ],
+   "website_source_url": "https://coldchain.example.com/contact"
   },
   "signals": [
    {
@@ -233,9 +240,11 @@
      "kind": "trailer_type",
      "value": "flatbed",
      "evidence_level": "confirmed",
-     "source_url": "https://noagencies.example.com"
+     "source_url": "https://noagencies.example.com",
+     "verification_method": "page_read"
     }
-   ]
+   ],
+   "website_source_url": "https://noagencies.example.com/contact"
   },
   "signals": [
    {

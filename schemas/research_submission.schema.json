@@ -22,7 +22,9 @@
         "hq_city": {"type": ["string", "null"]},
         "hq_state": {"type": ["string", "null"], "pattern": "^[A-Z]{2}$"},
         "website": {"type": ["string", "null"], "pattern": "^https?://"},
-        "website_source_url": {"$ref": "#/$defs/nullable_url"},
+        "website_source_url": {"$ref": "#/$defs/nullable_url", "description": "Page that proves the site belongs to this carrier (matching USDOT number, address or phone). Null = not proven"},
+        "phone": {"type": ["string", "null"], "description": "Main office number. Not a driver-applicant line"},
+        "phone_source_url": {"$ref": "#/$defs/nullable_url"},
         "fleet_claims": {
           "type": "array",
           "items": {
@@ -43,11 +45,12 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["kind", "value", "evidence_level", "source_url"],
+            "required": ["kind", "value", "evidence_level", "verification_method", "source_url"],
             "properties": {
               "kind": {"enum": ["trailer_type", "operating_model", "driver_type", "location"]},
               "value": {"type": "string", "minLength": 1},
               "evidence_level": {"$ref": "#/$defs/evidence_level"},
+              "verification_method": {"$ref": "#/$defs/method"},
               "source_url": {"$ref": "#/$defs/url"}
             }
           }

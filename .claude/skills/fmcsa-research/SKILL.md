@@ -12,8 +12,8 @@ One of: USDOT number, MC number, or legal name plus state.
 
 ## Method
 1. Look in our database first: `python -m carrier_intel report carrier --usdot N`.
-2. Not there, or the filing is old: `python -m carrier_intel lookup --usdot N` (official QCMobile API; needs the free `FMCSA_WEBKEY`).
-3. No key: open https://safer.fmcsa.dot.gov/CompanySnapshot.aspx by hand or in the Playwright browser, one carrier at a time.
+2. Not there, or the filing is old: `python -m carrier_intel add-carrier --usdot N`. It reads that carrier's public SAFER page and saves it. No key needed. Read `entity_type` and `operating_authority` in the result: a broker-only record is not a target.
+3. With a `FMCSA_WEBKEY`, `lookup --usdot N` shows the QCMobile API answer. If both fail, open https://safer.fmcsa.dot.gov/CompanySnapshot.aspx by hand or in the Playwright browser, one carrier at a time.
 4. Only a name: search `"<legal name>" USDOT <state>`, then confirm the number on SAFER. Accept a match only when the **name and one more fact** agree (city, phone, or address).
 
 ## Reading the record
@@ -45,4 +45,4 @@ Name, state and USDOT number agree. The filing date is stated beside every fleet
 "Is Acme Freight bigger than 70 trucks?" → "FMCSA lists 84 power units (79 tractors), filed 2025-11-03, USDOT 1234567. Self-reported, about 13 months old. It qualifies."
 
 ## Compliance and privacy
-Do not script repeated SAFER page loads; use the bulk file or the API. Never print `FMCSA_WEBKEY`. Do not collect home addresses for one-person businesses.
+SAFER is offered for one carrier at a time. Never loop `add-carrier` over a list; use `import-fmcsa` for that. Never print `FMCSA_WEBKEY`. Do not collect home addresses for one-person businesses.

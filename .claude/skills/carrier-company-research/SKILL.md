@@ -11,14 +11,15 @@ The main workflow. Takes one carrier from a USDOT number to a scored profile. On
 USDOT number (preferred), or company name and state.
 
 ## Method
-1. **Check first.** `python -m carrier_intel report carrier --usdot N`. If it is suppressed, rejected or excluded, stop and say so. If it was researched in the last 14 days, only fill the gaps.
-2. **Identity.** `fmcsa-research` if the USDOT number is unknown.
-3. **Official website.** Search `"<legal name>" trucking <city> <state>`. Accept a site only if its name plus phone, address or USDOT number matches. Save the page that proves it as `website_source_url`.
+1. **Check first.** `python -m carrier_intel report carrier --usdot N`. "Not in the database" is normal for a new name; go on to step 2. If it is suppressed, rejected or excluded, stop and say so. If it was researched in the last 14 days, only fill the gaps.
+2. **Identity.** `fmcsa-research` if the USDOT number is unknown. If the carrier is not in the database, `add-carrier --usdot N` first, so fleet size and authority come from FMCSA.
+3. **Official website.** Search `"<legal name>" trucking <city> <state>`. Accept a site only if its name plus phone, address or USDOT number matches. Save the page that proves it as `website_source_url`; if nothing proves it, leave that null.
 4. **Operation.** Trailer types (`dry_van reefer flatbed step_deck conestoga`), models (`dedicated otr regional local`), driver types (`company lease team owner_operator`), terminals.
 5. **Signals.** `hiring-signal-research`.
 6. **Agencies.** `agency-compatibility-research`.
 7. **People.** `decision-maker-discovery`, then `contact-verification`.
 8. **Related companies.** `carrier-deduplication` if you see a parent, sister or second USDOT number.
+   Put warnings that fit no field in `notes` (for example an order for self-driving trucks, or a possible "no recruiters" line). They appear at the top of the report.
 9. **Write** `data/research/<usdot>-<date>.json` (see `schemas/research_submission.schema.json`), then `python -m carrier_intel ingest <file>`.
 10. Fix any errors it reports, by correcting the claim, not by hiding it. Then `report carrier --usdot N`.
 
@@ -35,12 +36,12 @@ One submission file. Smallest useful example:
 ```json
 {"schema_version": "1.0", "data_label": "live", "researched_on": "2026-12-23",
  "carrier": {"usdot": 1234567, "legal_name": "Example Carrier Inc", "hq_state": "OH", "website": "https://carrier.example.com",
-   "facts": [{"kind": "trailer_type", "value": "flatbed", "evidence_level": "confirmed", "source_url": "https://carrier.example.com/fleet"}]},
+   "facts": [{"kind": "trailer_type", "value": "flatbed", "evidence_level": "confirmed", "verification_method": "page_read", "source_url": "https://carrier.example.com/fleet"}]},
  "signals": [], "contacts": [], "not_found": ["agency policy", "recruiting leader"]}
 ```
 
 ## Verify
-Every claim has a URL that you opened in this session, or is marked `search_excerpt`. `not_found` lists what you looked for without success. `corrections` in the ingest result were passed on to the user.
+Every claim has a URL whose page text you read (opened now, or supplied by the user), or is marked `search_excerpt`. `not_found` lists what you looked for without success. `corrections` in the ingest result were passed on to the user.
 
 ## If something goes wrong
 | Problem | Do this |

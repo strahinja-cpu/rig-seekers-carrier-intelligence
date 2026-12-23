@@ -152,3 +152,99 @@ def test_request_cap(cfg):
 def test_secrets_are_removed_from_logs():
     text = redact("GET /qc/services/carriers/1?webKey=abc123&x=1 X-App-Token: zzz999")
     assert "abc123" not in text and "zzz999" not in text
+
+
+SNAPSHOT = """Company Snapshot
+Entity Type:
+CARRIER/BROKER
+USDOT Status:
+{status}
+Out of Service Date:
+None
+USDOT Number:
+9900501
+State Carrier ID Number:
+MCS-150 Form Date:
+11/20/2025
+OPERATING AUTHORITY INFORMATION
+Operating Authority Status:
+AUTHORIZED FOR:
+Motor Carrier of Property (Except Household Goods)
+For Licensing and Insurance details
+click here.
+MC/MX/FF Number(s):
+MC-990501
+COMPANY INFORMATION
+Legal Name:
+FICTIONAL SNAPSHOT CARRIERS INC
+DBA Name:
+Physical Address:
+1 TEST RD
+SPRINGFIELD, OH   45501-0001
+Phone:
+(937) 555-0142
+Mailing Address:
+PO BOX 1
+Power Units:
+{units}
+Non-CMV Units:
+0
+Drivers:
+130
+Operation Classification:
+SAFER Layout
+X
+Auth. For Hire
+Exempt For Hire
+Private(Property)
+Carrier Operation:
+X
+Interstate
+Cargo Carried:
+X
+Metal: sheets, coils, rolls
+Household Goods
+"""
+
+
+class SnapshotClient:
+    def __init__(self, status="ACTIVE", units="1,125"):
+        self.text = SNAPSHOT.format(status=status, units=units)
+
+    def get_page(self, url):
+        return {"text": self.text, "warnings": []}
+
+
+def test_safer_snapshot_becomes_an_official_record(con, cfg):
+    from carrier_intel import fmcsa, qualify
+    result = fmcsa.add_from_safer(con, SnapshotClient(), cfg.research["fmcsa"], 9900501)
+    qualify.run(con, cfg.icp, "2026-12-23")
+    row = con.execute("SELECT * FROM carriers WHERE usdot=9900501").fetchone()
+    assert result["result"] == "new" and "Motor Carrier of Property" in result["operating_authority"]
+    assert (row["power_units"], row["drivers"], row["fleet_report_date"]) == (1125, 130, "2025-11-20")
+    assert (row["hq_city"], row["hq_state"], row["dba_name"]) == ("SPRINGFIELD", "OH", None)
+    assert row["fleet_source"] == "FMCSA SAFER Company Snapshot" and "9900501" in row["fleet_source_url"]
+    assert "flatbed" in row["cargo_hints"] and "household" not in row["cargo_hints"]
+    assert row["qualification"] == "eligible"
+    assert con.execute("SELECT docket FROM dockets").fetchone()[0] == "MC990501"
+
+
+def test_safer_snapshot_keeps_census_details_and_reports_inactive(con, cfg):
+    from carrier_intel import fmcsa, qualify
+    census = {"dot_number": "9900501", "legal_name": "FICTIONAL SNAPSHOT CARRIERS INC", "status_code": "A",
+              "power_units": "1100", "classdef": "AUTHORIZED FOR HIRE", "mcs150_date": "20240101", "phy_state": "OH",
+              "owntract": "1000", "owntruck": "5"}
+    fmcsa.upsert(con, census, cfg.research["fmcsa"])
+    fmcsa.add_from_safer(con, SnapshotClient(status="INACTIVE"), cfg.research["fmcsa"], 9900501)
+    qualify.run(con, cfg.icp, "2026-12-23")
+    row = con.execute("SELECT * FROM carriers WHERE usdot=9900501").fetchone()
+    assert row["tractors"] == 1000  # SAFER has no tractor count; the census one survives
+    assert row["qualification"] == "excluded"
+
+
+def test_safer_page_for_another_carrier_is_refused(con, cfg):
+    import pytest
+    from carrier_intel import fmcsa
+    with pytest.raises(ValueError):
+        fmcsa.add_from_safer(con, SnapshotClient(), cfg.research["fmcsa"], 9900999)
+    assert con.execute("SELECT count(*) FROM carriers").fetchone()[0] == 0

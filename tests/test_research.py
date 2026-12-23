@@ -182,3 +182,51 @@ def test_web_text_cannot_inject_spreadsheet_formulas_or_html():
 
 def test_nothing_private_is_committed():
     assert cli.privacy_problems() == []
+
+
+def test_snippets_without_a_date_are_not_treated_as_fresh(con, cfg, submission):
+    submission["signals"] = [{**submission["signals"][0], "verification_method": "search_excerpt"}]
+    ingest.ingest(con, submission, cfg, AS_OF)
+    row = con.execute("SELECT * FROM carriers").fetchone()
+    assert scoring.score(con, row, cfg, AS_OF)["breakdown"]["hiring_signals"]["points"] == pytest.approx(8 * 0.25 * 0.4)
+
+
+def test_confirmed_facts_lead_the_outreach_angle(con, cfg, submission):
+    submission["signals"] = [submission["signals"][0],
+                             {**submission["signals"][4], "type": "uses_recruiting_agency", "evidence_level": "inferred"}]
+    ingest.ingest(con, submission, cfg, AS_OF)
+    angle = profiles.build(con, con.execute("SELECT * FROM carriers").fetchone(), cfg, AS_OF)["outreach_angle"]
+    assert angle.startswith("They are advertising CDL-A jobs")
+
+
+def test_unproven_website_earns_nothing(con, cfg, submission):
+    submission["carrier"]["website_source_url"] = None
+    result = ingest.ingest(con, submission, cfg, AS_OF)
+    assert any("not proven" in c for c in result["corrections"])
+    row = con.execute("SELECT * FROM carriers").fetchone()
+    assert "Website confirmed to belong to this carrier" in scoring.score(con, row, cfg, AS_OF)["missing"]
+
+
+def test_report_shows_research_notes_and_explains_a_low_score(con, cfg):
+    """Found in the first live pilot: warnings were stored but never shown, and D looked like 'bad company'."""
+    from carrier_intel import fmcsa, ingest, profiles, qualify, reports, scoring
+    fmcsa.upsert(con, {"dot_number": "9900777", "legal_name": "FICTIONAL QUIET LINES INC", "status_code": "A",
+                       "power_units": "150", "classdef": "AUTHORIZED FOR HIRE", "mcs150_date": "20261101", "phy_state": "OH"},
+                 cfg.research["fmcsa"])
+    doc = {"schema_version": "1.0", "data_label": "test", "researched_on": AS_OF,
+           "carrier": {"usdot": 9900777, "legal_name": "FICTIONAL QUIET LINES INC", "facts": [
+               {"kind": "trailer_type", "value": "flatbed", "evidence_level": "inferred",
+                "verification_method": "search_excerpt", "source_url": "https://jobs.example.com/1"}]},
+           "contacts": [{"full_name": "Pat Example", "title": "President", "role": "primary",
+                         "relevance": "Runs the company", "employment_status": "unverified",
+                         "evidence_url": "https://news.example.com/1", "verification_method": "search_excerpt"}],
+           "not_found": ["policy on outside recruiters"], "notes": "They ordered self-driving trucks."}
+    ingest.ingest(con, doc, cfg, AS_OF)
+    qualify.run(con, cfg.icp, AS_OF)
+    scoring.run(con, cfg, AS_OF)
+    carrier = con.execute("SELECT * FROM carriers WHERE usdot=9900777").fetchone()
+    p = profiles.build(con, carrier, cfg, AS_OF)
+    text = reports.profile_md(p)
+    assert "They ordered self-driving trucks." in text and "policy on outside recruiters" in text
+    assert p["score"]["tier"] == "D" and "not because it is a poor fit" in text
+    assert p["next_step"].startswith("Confirm that Pat Example")

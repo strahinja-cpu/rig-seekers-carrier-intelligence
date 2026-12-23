@@ -29,7 +29,7 @@ First-time setup takes about 10 minutes: [docs/SETUP.md](docs/SETUP.md).
 More examples: [docs/PROMPTS.md](docs/PROMPTS.md).
 
 ## How it works
-1. **Find.** It downloads the government's list of trucking companies (FMCSA) and keeps active, for-hire carriers with 70+ trucks.
+1. **Find.** It downloads the government's list of trucking companies (FMCSA) and keeps active, for-hire carriers with 70+ trucks. This needs a free key ([setup step 3](docs/SETUP.md#3-free-keys)).
 2. **Research.** Claude reads the company's website, job ads and news. Each fact is saved with its link and date.
 3. **Score.** Each carrier gets 0-100, with every point explained.
 4. **Decide.** You approve or reject. Nothing goes further without you.
@@ -41,7 +41,7 @@ More examples: [docs/PROMPTS.md](docs/PROMPTS.md).
 | A | 80-100 | Look at it now |
 | B | 60-79 | Promising |
 | C | 40-59 | Needs more research |
-| D | under 40 | Low priority |
+| D | under 40 | Low priority, or too little verified so far. The report says which |
 
 - The score says **what to look at first**. It does not predict who will buy.
 - **confirmed** = we read it on the page. **inferred** = a hint that still needs checking.

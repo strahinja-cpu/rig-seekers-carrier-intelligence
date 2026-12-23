@@ -30,14 +30,14 @@ LinkedIn, Facebook, Indeed, Glassdoor and ZipRecruiter are not fetched automatic
 - **A shared phone or address** does not prove common ownership.
 
 ## Fleet size
-FMCSA counts come from the carrier's MCS-150 form, normally updated every two years. We store the number, its source, the filing date and the date we downloaded it. Filings over 24 months old put the carrier in `review`. A number from a website is stored next to the FMCSA number and never replaces it.
+FMCSA counts come from the bulk list, or from the SAFER page for a single carrier (SAFER is offered for one-at-a-time queries, so we never loop over it). Both use the carrier's MCS-150 form, normally updated every two years. We store the number, its source, the filing date and the date we downloaded it. Filings over 24 months old put the carrier in `review`. A number from a website is stored next to the FMCSA number and never replaces it.
 
 ## Score
 Rules: `config/scoring.yaml` and `config/signals.yaml`. Each signal type counts once per carrier, using its strongest evidence:
 
 `points × age factor × (0.4 if inferred)`, then each part is capped at its maximum.
 
-The report lists each point with its link, and everything that is missing. A confirmed no-agency policy caps the total at 39. Each stored score records a fingerprint of the rules used, so a change in rules is not mistaken for a change at the carrier.
+The report lists each point with its link, and everything that is missing. A `D` can mean a poor fit or simply little verified evidence; the report says which. A confirmed no-agency policy caps the total at 39. Each stored score records a fingerprint of the rules used, so a change in rules is not mistaken for a change at the carrier.
 
 The weights are starting assumptions, not measured results. After about 30 outreach outcomes, compare them with what really happened and adjust.
 

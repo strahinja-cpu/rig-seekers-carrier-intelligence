@@ -5,6 +5,7 @@ import csv
 import json
 import logging
 import os
+import re
 from datetime import datetime, timezone
 
 from . import normalize as n
@@ -133,8 +134,9 @@ def import_csv(con, path, cfg: dict) -> dict:
     return totals
 
 
-def upsert(con, row: dict, cfg: dict, when: str | None = None) -> str:
-    """Insert or refresh one census row. Returns 'new', 'updated' or 'skipped'."""
+def upsert(con, row: dict, cfg: dict, when: str | None = None, source: str = "FMCSA Company Census File",
+           url: str | None = None) -> str:
+    """Insert or refresh one official FMCSA row. Returns 'new', 'updated' or 'skipped'."""
     when = when or today()
     usdot, name = n.to_int(row.get("dot_number")), (row.get("legal_name") or "").strip()
     if not usdot or not name:
@@ -156,7 +158,7 @@ def upsert(con, row: dict, cfg: dict, when: str | None = None) -> str:
         "trucks": sum(n.to_int(row[c]) or 0 for c in truck_cols) if truck_cols else None,
         "buses": n.to_int(row.get("bus_units")),
         "drivers": n.to_int(row.get("total_drivers")), "cdl_drivers": n.to_int(row.get("total_cdl")),
-        "fleet_source": "FMCSA Company Census File", "fleet_source_url": record_url(cfg, usdot),
+        "fleet_source": source, "fleet_source_url": url or record_url(cfg, usdot),
         "fleet_report_date": reported, "fleet_retrieved_at": when,
         "fmcsa_officer": (row.get("company_officer_1") or "").strip() or None,
         "cargo_hints": json.dumps([hint for col, hint in CARGO_HINTS.items()
@@ -165,6 +167,8 @@ def upsert(con, row: dict, cfg: dict, when: str | None = None) -> str:
     }
     old = con.execute("SELECT * FROM carriers WHERE usdot=?", (usdot,)).fetchone()
     if old:
+        # A source that does not carry a field (SAFER has no tractor count) must not wipe what we know.
+        data = {k: v for k, v in data.items() if v is not None or k in row or k == "fleet_report_date"}
         con.execute(f"UPDATE carriers SET {', '.join(f'{k}=?' for k in data)} WHERE id=?", (*data.values(), old["id"]))
         carrier_id, outcome = old["id"], "updated"
         _note_changes(con, old, data, cfg, when)
@@ -174,7 +178,7 @@ def upsert(con, row: dict, cfg: dict, when: str | None = None) -> str:
             f"INSERT INTO carriers ({', '.join(data)}) VALUES ({', '.join('?' * len(data))})", tuple(data.values())
         ).lastrowid
         outcome = "new"
-        log_history(con, carrier_id, "discovered", "Imported from FMCSA Company Census File", when)
+        log_history(con, carrier_id, "discovered", f"Imported from {source}", when)
     for i in (1, 2, 3):
         docket = n.docket(row.get(f"docket{i}prefix"), row.get(f"docket{i}"))
         if docket:
@@ -184,12 +188,84 @@ def upsert(con, row: dict, cfg: dict, when: str | None = None) -> str:
         con.execute(
             """INSERT OR IGNORE INTO fleet_observations
                (carrier_id, power_units, source_type, source_url, reported_date, retrieved_at)
-               VALUES (?,?,?,?,?,?)""", (carrier_id, units, "fmcsa", record_url(cfg, usdot), reported, when))
+               VALUES (?,?,?,?,?,?)""", (carrier_id, units, "fmcsa", data["fleet_source_url"], reported, when))
     return outcome
 
 
+SAFER_URL = ("https://safer.fmcsa.dot.gov/query.asp?searchtype=ANY&query_type=queryCarrierSnapshot"
+             "&query_param=USDOT&query_string={}")
+# SAFER checkbox label -> (census column, census value)
+SAFER_CLASSES = {"Auth. For Hire": "AUTHORIZED FOR HIRE", "Exempt For Hire": "EXEMPT FOR HIRE",
+                 "Private(Property)": "PRIVATE PROPERTY", "Priv. Pass. (Business)": "PRIVATE PASSENGER, BUSINESS",
+                 "Priv. Pass.(Non-business)": "PRIVATE PASSENGER, NON-BUSINESS"}
+SAFER_CARGO = {"General Freight": "crgo_genfreight", "Refrigerated Food": "crgo_coldfood",
+               "Metal: sheets, coils, rolls": "crgo_metalsheet", "Building Materials": "crgo_bldgmat",
+               "Machinery, Large Objects": "crgo_machlrg", "Household Goods": "crgo_household",
+               "Passengers": "crgo_passengers", "Garbage/Refuse": "crgo_garbage"}
+
+
+def parse_snapshot(page_text: str) -> dict:
+    """Turn the text of one SAFER Company Snapshot into a census-shaped row. Missing fields stay out."""
+    lines = [" ".join(x.split()) for x in page_text.splitlines()]
+    lines = [x for x in lines if x and x != "SAFER Layout"]
+
+    def after(label, count=1):
+        if label not in lines:
+            return []
+        start = lines.index(label) + 1
+        found = []
+        for line in lines[start:start + count]:
+            if line.endswith(":"):  # next label: this field is empty
+                break
+            found.append(line)
+        return found
+
+    def first(label):
+        return (after(label) or [None])[0]
+
+    checked = {lines[i + 1] for i, line in enumerate(lines[:-1]) if line == "X"}
+    status = (first("USDOT Status:") or "").upper()
+    filed = re.fullmatch(r"(\d{2})/(\d{2})/(\d{4})", first("MCS-150 Form Date:") or "")
+    address = after("Physical Address:", 3)
+    place = next((m for x in address if (m := re.fullmatch(r"(.+), ([A-Z]{2})\s*([\d-]*)", x))), None)
+    row = {
+        "dot_number": first("USDOT Number:"), "legal_name": first("Legal Name:"), "dba_name": first("DBA Name:"),
+        "status_code": {"ACTIVE": "A", "INACTIVE": "I"}.get(status, status or None),
+        "mcs150_date": f"{filed[3]}{filed[1]}{filed[2]}" if filed else None,
+        "power_units": (first("Power Units:") or "").replace(",", "") or None,
+        "total_drivers": (first("Drivers:") or "").replace(",", "") or None,
+        "phone": first("Phone:"),
+        "classdef": ";".join(v for k, v in SAFER_CLASSES.items() if k in checked) or None,
+        "carrier_operation": next((c for label, c in (("Interstate", "A"), ("Intrastate Only (HM)", "B"),
+                                                      ("Intrastate Only (Non-HM)", "C")) if label in checked), None),
+        **{col: "X" for label, col in SAFER_CARGO.items() if label in checked},
+    }
+    if place:
+        row |= {"phy_street": address[0], "phy_city": place[1], "phy_state": place[2], "phy_zip": place[3] or None}
+    for i, (prefix, number) in enumerate(re.findall(r"\b(MC|MX|FF)-(\d+)", " ".join(after("MC/MX/FF Number(s):", 3))), 1):
+        if i <= 3:
+            row |= {f"docket{i}prefix": prefix, f"docket{i}": number}
+    return {k: v for k, v in row.items() if v is not None}
+
+
+def add_from_safer(con, client: Client, cfg: dict, usdot: int) -> dict:
+    """Load ONE carrier from its public SAFER snapshot. SAFER is offered for one-at-a-time queries, not bulk."""
+    url = SAFER_URL.format(int(usdot))
+    text = client.get_page(url)["text"]
+    row = parse_snapshot(text)
+    if n.to_int(row.get("dot_number")) != int(usdot) or not row.get("legal_name"):
+        raise ValueError(f"SAFER has no readable record for USDOT {usdot}. Check it by hand: {url}")
+    with con:
+        outcome = upsert(con, row, cfg, source="FMCSA SAFER Company Snapshot", url=url)
+    authority = re.search(r"Operating Authority Status:\s*(.*?)\s*For Licensing", text, re.S)
+    return {"result": outcome, "usdot": int(usdot), "legal_name": row["legal_name"],
+            "entity_type": (re.search(r"Entity Type:\s*(.+)", text) or [None, None])[1],
+            "operating_authority": " ".join(authority[1].split()) if authority else None,
+            "power_units": n.to_int(row.get("power_units")), "filed": n.to_date(row.get("mcs150_date")), "source": url}
+
+
 def _note_changes(con, old, new: dict, cfg: dict, when: str) -> None:
-    before, after = old["power_units"], new["power_units"]
+    before, after = old["power_units"], new.get("power_units")
     if before and after and before != after:
         log_history(con, old["id"], "fleet_changed", f"FMCSA power units {before} -> {after}", when)
         newer_filing = (new["fleet_report_date"] or "") > (old["fleet_report_date"] or "")
@@ -204,7 +280,7 @@ def _note_changes(con, old, new: dict, cfg: dict, when: str) -> None:
                  f"FMCSA-reported power units rose from {before} to {after}. "
                  "This may be real growth or simply a corrected filing.",
                  sid, new["fleet_report_date"], when, when))
-    if old["status_code"] and old["status_code"] != new["status_code"]:
+    if old["status_code"] and new.get("status_code") and old["status_code"] != new["status_code"]:
         log_history(con, old["id"], "status_changed", f"FMCSA status {old['status_code']} -> {new['status_code']}", when)
 
 

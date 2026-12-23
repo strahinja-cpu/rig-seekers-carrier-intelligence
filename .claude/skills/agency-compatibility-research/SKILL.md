@@ -30,6 +30,8 @@ Carrier name, website, and its careers page URL.
 | Many job ads, big fleet, high turnover | nothing | Not evidence of agency use |
 | Driver referral bonus for employees | `referral_bonus` | Not evidence of agency use |
 
+If a page or snippet gives only part of the name ("Coldchain") and does not show which company it means, do not record a signal. Open the page to settle it, or put it in `notes`.
+
 A policy about *corporate* résumés may not cover drivers. Quote it, and record it as `inferred` if the scope is unclear.
 
 ## Source priority

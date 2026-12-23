@@ -125,7 +125,12 @@ class Client:
             if attempt < self.s["max_retries"]:
                 log.warning("%s from %s; retrying in %ss", error, host, delay)
                 self.sleep(min(delay, 120))
-        raise FetchError(f"Gave up on {host}: {error}")
+        hint = ""
+        if "429" in error:
+            hint = ". The site is limiting requests. Wait and run again (progress is saved)"
+            if "transportation.gov" in host:
+                hint += ", or add a free SOCRATA_APP_TOKEN (docs/SETUP.md, step 3)"
+        raise FetchError(f"Gave up on {host}: {error}{hint}")
 
     def _cache_path(self, url: str) -> Path | None:
         if not self.cache_dir:

@@ -17,7 +17,7 @@ Carrier name, website, fleet size. A finished `carrier-company-research` helps.
 | 150-499 | VP or director of (driver) recruiting | President, COO, HR director |
 | 500+ | VP or director of recruiting, talent acquisition | Procurement, VP HR, operations |
 
-A recruiter who only calls drivers is not a decision-maker at a large carrier.
+Fleet size unknown: use the 150-499 row. A recruiter who only calls drivers is not a decision-maker at a large carrier.
 
 ## Method
 1. Company website: team, about, contact, news pages.
@@ -42,7 +42,7 @@ Company website → press release → trade news → licensed data provider → 
 - Two different people for primary and secondary. One good contact is better than an invented second.
 
 ## If something goes wrong
-- Nobody found: say so in `not_found`, and give the main phone number as the route in.
+- Nobody found: say so in `not_found`, and record the main office number in `carrier.phone` with `phone_source_url`. A driver-applicant line is not a contact for a decision-maker.
 - Sources disagree on the title: use the newest dated source and mention the other in `notes`.
 - Common name: confirm the company on the same page as the name.
 

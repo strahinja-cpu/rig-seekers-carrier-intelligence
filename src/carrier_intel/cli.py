@@ -82,6 +82,11 @@ def cmd_lookup(con, cfg, a):
     _print(fmcsa.lookup_qcmobile(_client(cfg), a.usdot))
 
 
+def cmd_add_carrier(con, cfg, a):
+    _print(fmcsa.add_from_safer(con, _client(cfg), cfg.research["fmcsa"], a.usdot))
+    _print({"icp": qualify.run(con, cfg.icp), "duplicates": dedupe.run(con)})
+
+
 def cmd_qualify(con, cfg, a):
     _print(qualify.run(con, cfg.icp))
 
@@ -248,6 +253,7 @@ def parser() -> argparse.ArgumentParser:
     add("import-fmcsa", cmd_import, "Import carriers from FMCSA", arg("--state", nargs="*"), arg("--limit", type=int),
         arg("--csv", help="use a downloaded CSV instead of the API"), arg("--restart", action="store_true", help="ignore a saved checkpoint"))
     add("lookup", cmd_lookup, "Official FMCSA check of one carrier (needs FMCSA_WEBKEY)", usdot)
+    add("add-carrier", cmd_add_carrier, "Load one carrier from its free public FMCSA SAFER page (no key)", usdot)
     add("qualify", cmd_qualify, "Apply config/icp.yaml")
     add("dedupe", cmd_dedupe, "Merge duplicates and list possible affiliates")
     add("queue", cmd_queue, "What to research next", arg("--mode", choices=["discover", "monitor", "contacts"], default="discover"), arg("--limit", type=int))

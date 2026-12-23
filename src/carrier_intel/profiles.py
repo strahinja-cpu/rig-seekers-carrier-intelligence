@@ -66,6 +66,8 @@ def build(con, carrier, cfg: Config, as_of: str | None = None) -> dict:
         "score": score and {k: score[k] for k in ("score", "tier", "breakdown", "missing", "flags", "scored_on")},
         "suppressed": blocked, "approval": carrier["approval"], "last_researched": carrier["last_researched"],
     }
+    profile |= _research_log(con, cid)
+    profile["score_note"] = _score_note(profile)
     profile["outreach_angle"] = _angle(open_signals, blocked, score)
     profile["do_not_say"] = _do_not_say(profile, open_signals)
     profile["next_step"] = _next_step(profile)
@@ -74,6 +76,30 @@ def build(con, carrier, cfg: Config, as_of: str | None = None) -> dict:
                                        | {c["evidence_url"] for c in (primary, secondary) if c}
                                        | ({carrier["fleet_source_url"]} if carrier["fleet_source_url"] else set()))
     return profile
+
+
+def _research_log(con, cid) -> dict:
+    """What the researcher wrote down last time: warnings that fit no other field, and what was looked for in vain."""
+    row = con.execute("SELECT detail FROM research_history WHERE carrier_id=? AND action='researched' ORDER BY id DESC LIMIT 1", (cid,)).fetchone()
+    detail = json.loads(row["detail"]) if row else {}
+    return {"research_notes": detail.get("notes"), "not_found": detail.get("not_found", [])}
+
+
+def _score_note(p) -> str | None:
+    """Tell 'poor company' apart from 'good company we know little about'; both can end up at priority D."""
+    s = p["score"]
+    if not s or s["tier"] not in ("C", "D") or p["agency_compatibility"]["status"] in ("confirmed_no", "possible_no"):
+        return None
+    fit = s["breakdown"].get("carrier_fit")
+    if p["qualification"] in ("eligible", "exception") and fit and fit["points"] >= 0.7 * fit["max"]:
+        return "The company fits the profile. The score is low because little has been verified yet, not because it is a poor fit."
+    return None
+
+
+def reachable(p) -> bool:
+    """At least one decision-maker with verified employment has a usable business email or phone."""
+    return any(c and c["employment_status"] == "verified_current" and (c["email_ok_to_send"] or c["business_phone"])
+               for c in (p["primary_contact"], p["secondary_contact"]))
 
 
 def agency_status(agency: list[dict]) -> str:
@@ -114,11 +140,14 @@ def _contact(con, c, cfg, as_of) -> dict:
 def _angle(signals, blocked, score) -> str:
     if blocked or any(f.startswith("DO NOT PITCH") for f in (score or {}).get("flags", [])):
         return "None. Do not contact this carrier."
-    present = {s["type"]: s for s in signals}
+    confirmed = {s["type"] for s in signals if s["certainty"] == "confirmed"}
     for key, text in ANGLES:
-        if key in present:
-            unsure = present[key]["certainty"] == "inferred"
-            return text + (" (This evidence is not confirmed: check the source before mentioning it.)" if unsure else "")
+        if key in confirmed:
+            return text
+    hints = {s["type"]: s["label"] for s in signals if s["certainty"] == "inferred"}
+    for key, _ in ANGLES:
+        if key in hints:
+            return f"No confirmed angle yet. Check this hint first: {hints[key]}."
     return "No evidence-based angle yet. Research further before contacting."
 
 
@@ -143,10 +172,15 @@ def _next_step(p) -> str:
         return "Outside the ICP. Leave it, or record a manual exception with evidence."
     if p["qualification"] == "review":
         return "Resolve the ICP questions first: " + "; ".join(p["qualification_reasons"])
-    if not contact or contact["employment_status"] != "verified_current":
-        return "Find and verify a primary decision-maker."
-    if not (contact["email_ok_to_send"] or contact["business_phone"]):
-        return "Get a verified business email or business phone for the primary contact."
+    if not contact:
+        known = p["secondary_contact"]
+        return "Find and verify the person who runs driver recruiting." + (
+            f" Known so far: {known['full_name']}, {known['title']}." if known else "")
+    if contact["employment_status"] != "verified_current":
+        return (f"Confirm that {contact['full_name']} ({contact['title']}) still holds this job, "
+                "then find a verified business email or phone.")
+    if not reachable(p):
+        return "Get a verified business email or business phone for a decision-maker."
     if p["approval"] == "approved":
         return "Approved. Include it in the next outreach handoff."
     if p["score"] and p["score"]["tier"] in ("A", "B"):

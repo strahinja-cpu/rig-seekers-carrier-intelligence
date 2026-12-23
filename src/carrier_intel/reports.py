@@ -17,7 +17,7 @@ CSV_COLUMNS = [
     "fleet_source", "fleet_reported_date", "hq_city", "hq_state", "company_phone", "trailer_types", "operating_models",
     "hiring_activity", "expansion_signals", "agency_status", "primary_name", "primary_title", "primary_email",
     "primary_email_status", "primary_phone", "primary_last_verified", "secondary_name", "secondary_title",
-    "flags", "missing_evidence", "outreach_angle", "next_step", "evidence_links", "last_researched",
+    "flags", "research_notes", "missing_evidence", "outreach_angle", "next_step", "evidence_links", "last_researched",
 ]
 
 
@@ -62,7 +62,7 @@ def write_csv(path: Path, items: list[dict], label: str) -> Path:
                 "primary_email": one.get("business_email"), "primary_email_status": one.get("email_status"),
                 "primary_phone": one.get("business_phone"), "primary_last_verified": one.get("last_verified"),
                 "secondary_name": two.get("full_name"), "secondary_title": two.get("title"),
-                "flags": " | ".join(s["flags"]), "missing_evidence": " | ".join(s["missing"]),
+                "flags": " | ".join(s["flags"]), "research_notes": p["research_notes"], "missing_evidence": " | ".join(s["missing"]),
                 "outreach_angle": p["outreach_angle"], "next_step": p["next_step"],
                 "evidence_links": " ".join(p["evidence_links"]), "last_researched": p["last_researched"],
             }
@@ -86,6 +86,10 @@ def profile_md(p: dict) -> str:
     lines = [f"## {_md(p['company_name'])}" + (f" (dba {_md(p['dba_name'])})" if p["dba_name"] else ""), ""]
     if s:
         lines += [f"**Priority {s['tier']}, score {s['score']}/100** (research priority, not a sales prediction)", ""]
+    if p["score_note"]:
+        lines += [_md(p["score_note"]), ""]
+    if p["research_notes"]:
+        lines += [f"> **Researcher's note:** {_md(p['research_notes'])}", ""]
     lines += [f"- ⚠️ {_md(x)}" for x in (s or {}).get("flags", [])]
     if p["suppressed"]:
         lines.append(f"- ⛔ {_md(p['suppressed'])}")
@@ -111,13 +115,15 @@ def profile_md(p: dict) -> str:
         if not c:
             lines.append(f"- {role}: not found")
             continue
-        email = f"{c['business_email']} ({c['email_status']})" if c["business_email"] else f"no email ({c['email_status']})"
+        email = f"{c['business_email']} ({c['email_status']})" if c["business_email"] else "No email" + (" (suppressed)" if c["email_status"] == "suppressed" else "")
         lines.append(f"- {role}: {_md(c['full_name'])}, {_md(c['title'])}. Employment: {c['employment_status']}, "
                      f"checked {c['last_verified']}. {email}. Phone: {c['business_phone'] or 'not found'}. "
                      f"[evidence]({c['evidence_url']})")
     if p["affiliations"]:
         lines += ["", "**Related companies**"] + [
             f"- {_md(a['related_name'])}: {a['relationship']} ({a['status']}; {_md(a['basis'])})" for a in p["affiliations"]]
+    if p["not_found"]:
+        lines += ["", "**Looked for, not found:** " + _md("; ".join(p["not_found"]))]
     lines += ["", f"**Angle:** {_md(p['outreach_angle'])}", "", f"**Next step:** {_md(p['next_step'])}", ""]
     if s:
         lines += ["<details><summary>How the score was calculated</summary>", "", "| Part | Points | Why |", "|---|---|---|"]

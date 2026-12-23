@@ -20,7 +20,7 @@ http:
   user_agent: carrier-research-client/1.0
   timeout_seconds: 60
   max_retries: 4
-  backoff_seconds: 2
+  backoff_seconds: 10           # doubles after each failed try (10, 20, 40, 80 seconds)
   min_interval_seconds: 1.0    # between requests to the same website
   cache_hours: 24
   max_requests_per_run: 500

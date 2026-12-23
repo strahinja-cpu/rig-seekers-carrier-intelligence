@@ -18,9 +18,11 @@ def recency_factor(days: int, steps: list) -> float:
 
 
 def signal_date(signal) -> str | None:
-    """Age of evidence. Job ads are as fresh as when we last saw them live; news is as old as its date.
-    News without a date returns None: finding it today does not make it recent."""
-    return signal["published_date"] if signal["component"] == "expansion" else signal["last_seen"]
+    """Age of evidence. A page we read is as fresh as our visit; news is as old as its date.
+    News or search snippets without a date return None: finding them today does not make them recent."""
+    if signal["component"] == "expansion" or signal["verification_method"] == "search_excerpt":
+        return signal["published_date"]
+    return signal["last_seen"]
 
 
 def load_signals(con, carrier_id: int, cfg: Config) -> list[dict]:
@@ -71,10 +73,10 @@ def score(con, carrier, cfg: Config, as_of: str | None = None) -> dict:
             f"operation matches: {', '.join(sorted({f['value'] for f in matched}))}{'' if sure else ' (inferred)'}")
     else:
         missing.append("Trailer type or operating model evidence")
-    if carrier["website"]:
-        add("carrier_fit", pts["official_website"], "official website identified")
+    if carrier["website"] and carrier["website_source_url"]:
+        add("carrier_fit", pts["official_website"], "official website confirmed")
     else:
-        missing.append("Official website")
+        missing.append("Website confirmed to belong to this carrier")
 
     # 2-4. Signals: strongest evidence per type, adjusted for age and certainty
     for component in ("hiring_signals", "agency_compatibility", "expansion"):
@@ -124,7 +126,7 @@ def score(con, carrier, cfg: Config, as_of: str | None = None) -> dict:
     if any(c["role"] == "secondary" for c in current):
         add("decision_maker", pts["secondary_current"], "secondary contact verified")
     else:
-        missing.append("Secondary decision-maker")
+        missing.append("Secondary decision-maker with currently verified employment")
 
     # 6. Evidence quality
     pts = rules["evidence_quality_points"]

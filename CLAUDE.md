@@ -33,7 +33,7 @@ Third-party skills supply general method. Where one disagrees with this file, th
 
 ## Commands
 Run from the repository root with `PYTHONPATH=src` (or after `pip install -e .`):
-`python -m carrier_intel <status|doctor|import-fmcsa|queue|fetch|ingest|score|report|approve|reject|exception|suppress|budget|handoff|outcome|demo|privacy-check> --help`
+`python -m carrier_intel <status|doctor|import-fmcsa|add-carrier|queue|fetch|ingest|score|report|approve|reject|exception|suppress|budget|handoff|outcome|demo|privacy-check> --help`
 
 Tests: `python -m pytest -q`. Run them after any change to code, config or schemas.
 

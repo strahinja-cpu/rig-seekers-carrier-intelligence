@@ -8,8 +8,8 @@
       "mcp__firecrawl__people_company_enrich",
       "mcp__firecrawl__alexandria_library_read",
       "Bash(firecrawl *)",
-      "Bash(npx firecrawl-cli *)",
-      "Bash(npx -y firecrawl-cli *)"
+      "Bash(npx firecrawl-cli*)",
+      "Bash(npx -y firecrawl-cli*)"
     ]
   }
 }

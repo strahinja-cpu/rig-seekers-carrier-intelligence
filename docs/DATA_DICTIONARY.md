@@ -44,3 +44,10 @@ From the [Company Census File](https://data.transportation.gov/Trucking-and-Moto
 | `crgo_*` | `cargo_hints` | Hint about equipment. Not scored |
 | `company_officer_1` | `fmcsa_officer` | Unverified lead |
 | `email_address`, `cell_phone` | not imported | Often personal |
+
+`add-carrier` fills the same fields from the public SAFER page for one carrier, with `fleet_source` = `FMCSA SAFER Company Snapshot`. SAFER has no tractor count, so `tractors` stays empty unless the bulk list supplied it.
+
+## Other fields you see in reports
+- **website_source_url** (`carriers`): the page that proves the website belongs to the carrier. Empty = not proven, no points.
+- **research_notes**, **not_found**: from the latest `researched` event in `research_history`.
+- **score_note**: appears when a carrier fits but has a C or D because little is verified.
