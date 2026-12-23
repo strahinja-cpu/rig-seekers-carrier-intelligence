@@ -1,0 +1,19 @@
+# This repository is PUBLIC. Prospect data, contacts and secrets must never be committed.
+.env
+.env.*
+!.env.example
+data/
+output/
+*.db
+*.db-*
+*.sqlite*
+.firecrawl/
+.playwright-mcp/
+.claude/settings.local.json
+
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.venv/
+node_modules/

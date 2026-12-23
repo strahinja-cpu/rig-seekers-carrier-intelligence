@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "deny": ["Read(./.env)", "Read(./.env.local)"],
+    "ask": [
+      "mcp__apollo",
+      "mcp__firecrawl__firecrawl_agent",
+      "mcp__firecrawl__people_company_search",
+      "mcp__firecrawl__people_company_enrich",
+      "mcp__firecrawl__alexandria_library_read",
+      "Bash(firecrawl *)",
+      "Bash(npx firecrawl-cli *)",
+      "Bash(npx -y firecrawl-cli *)"
+    ]
+  }
+}

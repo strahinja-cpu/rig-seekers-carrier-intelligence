@@ -1,0 +1,314 @@
+[
+ {
+  "schema_version": "1.0",
+  "data_label": "test",
+  "researched_on": "{{-2}}",
+  "carrier": {
+   "usdot": 99000001,
+   "legal_name": "Fictional Prairie Haulers LLC",
+   "hq_state": "TX",
+   "website": "https://prairie.example.com",
+   "facts": [
+    {
+     "kind": "trailer_type",
+     "value": "dry_van",
+     "evidence_level": "confirmed",
+     "source_url": "https://prairie.example.com/fleet"
+    },
+    {
+     "kind": "operating_model",
+     "value": "regional",
+     "evidence_level": "confirmed",
+     "source_url": "https://prairie.example.com/drivers"
+    },
+    {
+     "kind": "operating_model",
+     "value": "otr",
+     "evidence_level": "confirmed",
+     "source_url": "https://prairie.example.com/drivers"
+    }
+   ]
+  },
+  "signals": [
+   {
+    "type": "active_cdl_a_job",
+    "evidence_level": "confirmed",
+    "verification_method": "page_read",
+    "summary": "Advertises a CDL-A regional dry van job in Texas.",
+    "source_url": "https://prairie.example.com/jobs/regional",
+    "source_type": "carrier_careers_page",
+    "excerpt": "Now hiring CDL-A regional drivers",
+    "region": "TX"
+   },
+   {
+    "type": "sign_on_bonus",
+    "evidence_level": "confirmed",
+    "verification_method": "page_read",
+    "summary": "Advertises a $3,000 sign-on bonus for CDL-A drivers.",
+    "source_url": "https://prairie.example.com/jobs/regional",
+    "source_type": "carrier_careers_page"
+   },
+   {
+    "type": "referral_bonus",
+    "evidence_level": "confirmed",
+    "verification_method": "page_read",
+    "summary": "Advertises a driver referral bonus.",
+    "source_url": "https://prairie.example.com/drivers",
+    "source_type": "carrier_careers_page"
+   },
+   {
+    "type": "internal_recruiter_job",
+    "evidence_level": "confirmed",
+    "verification_method": "page_read",
+    "summary": "Lists an opening for an in-house driver recruiter.",
+    "source_url": "https://jobs.example.org/recruiter-1",
+    "source_type": "job_board",
+    "published_date": "{{-12}}"
+   },
+   {
+    "type": "agency_invitation",
+    "evidence_level": "confirmed",
+    "verification_method": "page_read",
+    "summary": "Vendor page invites recruiting agencies to apply as partners.",
+    "source_url": "https://prairie.example.com/vendors",
+    "source_type": "carrier_website",
+    "excerpt": "Recruiting agencies: apply to partner with us"
+   },
+   {
+    "type": "new_dedicated_contract",
+    "evidence_level": "confirmed",
+    "verification_method": "page_read",
+    "summary": "Announced a new dedicated contract based in Dallas.",
+    "source_url": "https://news.example.net/prairie-dedicated",
+    "source_type": "news",
+    "published_date": "{{-20}}"
+   }
+  ],
+  "contacts": [
+   {
+    "full_name": "Tessa Testperson",
+    "title": "President",
+    "role": "primary",
+    "relevance": "Fictional person who would approve recruiting vendors",
+    "employment_status": "verified_current",
+    "evidence_url": "https://prairie.example.com/about",
+    "verification_method": "page_read",
+    "business_email": "tessa@prairie.example.com",
+    "email_status": "published",
+    "email_source": "https://prairie.example.com/about",
+    "business_phone": "555-555-0101",
+    "phone_source_url": "https://prairie.example.com/contact"
+   },
+   {
+    "full_name": "Ozzy Operations",
+    "title": "VP of Operations",
+    "role": "secondary",
+    "relevance": "Fictional person who would approve recruiting vendors",
+    "employment_status": "verified_current",
+    "evidence_url": "https://prairie.example.com/about",
+    "verification_method": "page_read"
+   }
+  ],
+  "not_found": []
+ },
+ {
+  "schema_version": "1.0",
+  "data_label": "test",
+  "researched_on": "{{-1}}",
+  "carrier": {
+   "usdot": 99000002,
+   "legal_name": "Fictional Big Rig Corp",
+   "hq_state": "OH",
+   "website": "https://bigrig.example.com"
+  },
+  "signals": [
+   {
+    "type": "active_cdl_a_job",
+    "evidence_level": "confirmed",
+    "verification_method": "search_excerpt",
+    "summary": "A search result mentions CDL-A openings.",
+    "source_url": "https://bigrig.example.com/careers",
+    "source_type": "carrier_careers_page"
+   }
+  ],
+  "contacts": [
+   {
+    "full_name": "Gus Guess",
+    "title": "Director of Recruiting",
+    "role": "primary",
+    "relevance": "Fictional person who would approve recruiting vendors",
+    "employment_status": "verified_current",
+    "evidence_url": "https://bigrig.example.com/team",
+    "verification_method": "search_excerpt",
+    "business_email": "gguess@bigrig.example.com",
+    "email_status": "guessed"
+   }
+  ],
+  "not_found": [
+   "Agency policy",
+   "Expansion news"
+  ]
+ },
+ {
+  "schema_version": "1.0",
+  "data_label": "test",
+  "researched_on": "{{-3}}",
+  "carrier": {
+   "usdot": 99000003,
+   "legal_name": "Fictional Coldchain Inc",
+   "hq_state": "IA",
+   "website": "https://coldchain.example.com",
+   "facts": [
+    {
+     "kind": "trailer_type",
+     "value": "reefer",
+     "evidence_level": "confirmed",
+     "source_url": "https://coldchain.example.com"
+    }
+   ]
+  },
+  "signals": [
+   {
+    "type": "active_cdl_a_job",
+    "evidence_level": "confirmed",
+    "verification_method": "page_read",
+    "summary": "Advertises CDL-A reefer jobs in Iowa.",
+    "source_url": "https://coldchain.example.com/drive",
+    "source_type": "carrier_careers_page"
+   },
+   {
+    "type": "multiple_campaigns",
+    "evidence_level": "confirmed",
+    "verification_method": "page_read",
+    "summary": "Runs separate OTR, regional and team driver campaigns.",
+    "source_url": "https://coldchain.example.com/drive",
+    "source_type": "carrier_careers_page"
+   },
+   {
+    "type": "uses_recruiting_agency",
+    "evidence_level": "confirmed",
+    "verification_method": "page_read",
+    "summary": "An agency's website names this carrier as a client.",
+    "source_url": "https://agency.example.org/clients",
+    "source_type": "other"
+   },
+   {
+    "type": "new_terminal",
+    "evidence_level": "confirmed",
+    "verification_method": "page_read",
+    "summary": "Opened a new terminal in Des Moines.",
+    "source_url": "https://news.example.net/coldchain",
+    "source_type": "news",
+    "published_date": "{{-75}}"
+   }
+  ],
+  "contacts": [
+   {
+    "full_name": "Rita Recruiter",
+    "title": "Director of Driver Recruiting",
+    "role": "primary",
+    "relevance": "Fictional person who would approve recruiting vendors",
+    "employment_status": "verified_current",
+    "evidence_url": "https://coldchain.example.com/team",
+    "verification_method": "page_read",
+    "business_phone": "555-555-0133",
+    "phone_source_url": "https://coldchain.example.com/contact"
+   }
+  ],
+  "not_found": [
+   "Secondary contact"
+  ]
+ },
+ {
+  "schema_version": "1.0",
+  "data_label": "test",
+  "researched_on": "{{-1}}",
+  "carrier": {
+   "usdot": 99000010,
+   "legal_name": "Fictional No Agencies Transport Inc",
+   "hq_state": "PA",
+   "website": "https://noagencies.example.com",
+   "facts": [
+    {
+     "kind": "trailer_type",
+     "value": "flatbed",
+     "evidence_level": "confirmed",
+     "source_url": "https://noagencies.example.com"
+    }
+   ]
+  },
+  "signals": [
+   {
+    "type": "no_agency_policy",
+    "evidence_level": "confirmed",
+    "verification_method": "page_read",
+    "summary": "Careers page says it does not accept candidates from agencies.",
+    "source_url": "https://noagencies.example.com/careers",
+    "source_type": "carrier_careers_page",
+    "excerpt": "No third-party recruiters or agencies, please"
+   },
+   {
+    "type": "active_cdl_a_job",
+    "evidence_level": "confirmed",
+    "verification_method": "page_read",
+    "summary": "Advertises CDL-A flatbed jobs.",
+    "source_url": "https://noagencies.example.com/careers",
+    "source_type": "carrier_careers_page"
+   },
+   {
+    "type": "multiple_campaigns",
+    "evidence_level": "confirmed",
+    "verification_method": "page_read",
+    "summary": "Runs several flatbed campaigns.",
+    "source_url": "https://noagencies.example.com/careers",
+    "source_type": "carrier_careers_page"
+   },
+   {
+    "type": "sign_on_bonus",
+    "evidence_level": "confirmed",
+    "verification_method": "page_read",
+    "summary": "Advertises a $5,000 sign-on bonus.",
+    "source_url": "https://noagencies.example.com/careers",
+    "source_type": "carrier_careers_page"
+   },
+   {
+    "type": "internal_recruiter_job",
+    "evidence_level": "confirmed",
+    "verification_method": "page_read",
+    "summary": "Lists an in-house recruiter opening.",
+    "source_url": "https://noagencies.example.com/corporate",
+    "source_type": "carrier_careers_page"
+   },
+   {
+    "type": "fleet_expansion",
+    "evidence_level": "confirmed",
+    "verification_method": "page_read",
+    "summary": "Announced 50 new trucks.",
+    "source_url": "https://news.example.net/noagencies",
+    "source_type": "news",
+    "published_date": "{{-10}}"
+   },
+   {
+    "type": "uses_recruiting_agency",
+    "evidence_level": "inferred",
+    "verification_method": "page_read",
+    "summary": "An old agency page lists this carrier.",
+    "source_url": "https://agency.example.org/past",
+    "source_type": "other"
+   }
+  ],
+  "contacts": [
+   {
+    "full_name": "Nora Nope",
+    "title": "VP of Recruiting",
+    "role": "primary",
+    "relevance": "Fictional person who would approve recruiting vendors",
+    "employment_status": "verified_current",
+    "evidence_url": "https://noagencies.example.com/team",
+    "verification_method": "page_read",
+    "business_phone": "555-555-0144",
+    "phone_source_url": "https://noagencies.example.com/contact"
+   }
+  ]
+ }
+]

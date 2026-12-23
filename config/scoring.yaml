@@ -1,0 +1,54 @@
+# Lead score, 0-100. A RESEARCH PRIORITY, not a prediction that a carrier will buy.
+version: 1
+
+weights:                       # must add up to 100
+  carrier_fit: 20
+  hiring_signals: 25
+  agency_compatibility: 25
+  expansion: 10
+  decision_maker: 10
+  evidence_quality: 10
+
+tiers:                         # lowest score for each priority
+  A: 80
+  B: 60
+  C: 40
+  D: 0
+tier_meaning:
+  A: Immediate manual review
+  B: Promising opportunity
+  C: Further research required
+  D: Low priority
+
+# Carrier fit is met / not met. Being bigger earns nothing extra.
+carrier_fit_points:
+  active_for_hire: 6
+  fleet_in_range: 8
+  relevant_operation: 4        # evidence of a trailer type or operating model we recruit for
+  official_website: 2
+
+decision_maker_points:
+  primary_current: 5           # primary contact whose current employment was verified
+  primary_reachable: 3         # verified/published business email or published business phone
+  secondary_current: 2
+
+evidence_quality_points:
+  recent_evidence: 4           # share of counted signals seen within recent_days
+  independent_sources: 3       # 1 point per different website, up to this many
+  fresh_fleet_data: 3          # FMCSA filing not stale
+  recent_days: 30
+
+# Older evidence counts for less. Days since the signal was last seen / published.
+recency:
+  - [30, 1.0]
+  - [60, 0.75]
+  - [90, 0.5]
+  - [180, 0.25]
+  # anything older counts 0
+
+undated_factor: 0.25           # news with no publication date
+
+inferred_multiplier: 0.4       # evidence that suggests, but does not state, the fact
+
+# A confirmed policy against outside recruiters caps the score and sets a warning flag.
+no_agency_policy_cap: 39

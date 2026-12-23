@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "firecrawl": {
+      "type": "http",
+      "url": "https://mcp.firecrawl.dev/v2/mcp-search",
+      "headers": { "X-Firecrawl-Origin": "firecrawl-claude-plugin" }
+    },
+    "apollo": {
+      "type": "http",
+      "url": "https://mcp.apollo.io/mcp"
+    },
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@0.0.88", "--headless", "--isolated", "--output-dir", ".playwright-mcp",
+        "--blocked-origins", "https://www.linkedin.com;https://www.facebook.com;https://www.indeed.com"]
+    }
+  }
+}

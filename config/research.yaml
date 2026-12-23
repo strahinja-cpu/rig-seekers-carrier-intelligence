@@ -1,0 +1,45 @@
+# Data sources, politeness limits, cost limits and report settings.
+version: 1
+
+fmcsa:
+  base_url: https://data.transportation.gov
+  dataset_id: az4n-8mr2
+  page_url: https://data.transportation.gov/Trucking-and-Motorcoaches/Company-Census-File/az4n-8mr2
+  page_size: 1000
+  # Import stops if a required column is missing from the live dataset; optional ones only warn.
+  required_columns: [dot_number, legal_name, status_code, power_units, classdef, mcs150_date, phy_state]
+  optional_columns: [dba_name, carrier_operation, business_org_desc, phy_street, phy_city, phy_zip,
+    phy_country, phone, truck_units, bus_units, owntruck, owntract, trmtruck, trmtract, trptruck,
+    trptract, total_drivers, total_cdl, docket1prefix, docket1, docket1_status_code, docket2prefix,
+    docket2, docket2_status_code, docket3prefix, docket3, docket3_status_code, company_officer_1,
+    add_date, crgo_genfreight, crgo_coldfood, crgo_metalsheet, crgo_bldgmat, crgo_machlrg,
+    crgo_household, crgo_passengers, crgo_garbage]
+  # Deliberately NOT imported: email_address and cell_phone (often personal).
+
+http:
+  user_agent: carrier-research-client/1.0
+  timeout_seconds: 60
+  max_retries: 4
+  backoff_seconds: 2
+  min_interval_seconds: 1.0    # between requests to the same website
+  cache_hours: 24
+  max_requests_per_run: 500
+  # Automated page fetching is not allowed here by site terms or login walls.
+  # Use an authorised API, the search tool, or manual research instead.
+  no_automated_fetch: [linkedin.com, facebook.com, instagram.com, indeed.com, glassdoor.com, ziprecruiter.com]
+
+# Paid / metered tools. "approved: false" blocks use until the owner changes it.
+budgets:
+  firecrawl: {approved: true,  unit: credits, per_run: 50, per_day: 100, per_month: 800}
+  apollo:    {approved: false, unit: credits, per_run: 10, per_day: 20,  per_month: 50}
+
+freshness_days:
+  contact: 90                  # re-verify people after this
+  signals_ab: 14               # re-check A/B carriers
+  signals_other: 45
+  handoff_max_age: 45          # research older than this cannot be handed to outreach
+
+reports:
+  daily:  {lookback_days: 1, top: 10}
+  weekly: {lookback_days: 7, top: 25}
+  research_batch: 10           # carriers suggested per session; quality over volume

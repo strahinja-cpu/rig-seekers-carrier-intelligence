@@ -1,0 +1,245 @@
+{
+  "skills": {
+    "business-contact-research": {
+      "commit": "1378a50024342aadee5ff542e1bb09156bcccffb",
+      "computedHash": "0e6fa42a0c1a1298373de9b8440706f395665d05e004220ecd3eee832611f84f",
+      "installMode": "copy",
+      "skillPath": "skills/business-contact-research/SKILL.md",
+      "source": "firecrawl/firecrawl-claude-plugin",
+      "sourceType": "github"
+    },
+    "catch-all-risky-emails": {
+      "commit": "6ac9a24cca1a84fddefa845d9943f7abc12281a1",
+      "computedHash": "522bf858196b28ca60e1a1eecc0bd8825f4a9af3954bf02beb0ad948f11ed4ab",
+      "installMode": "copy",
+      "skillPath": "skills/catch-all-risky-emails/SKILL.md",
+      "source": "manypicom/sales-skills",
+      "sourceType": "github"
+    },
+    "competitor-profiling": {
+      "commit": "52e78c716af775e50b80f72025413872aa0b09b5",
+      "computedHash": "76efcbc21f1aedb9003897638bba2adf265c05415e57444078c57a7a1021f3c2",
+      "installMode": "copy",
+      "skillPath": "skills/competitor-profiling/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "competitors": {
+      "commit": "52e78c716af775e50b80f72025413872aa0b09b5",
+      "computedHash": "63cebaba6a10debb2d2675b8ed6b081cc521e2bb903ce5f1086cd33db11ad68a",
+      "installMode": "copy",
+      "skillPath": "skills/competitors/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "crm-data-hygiene": {
+      "commit": "6ac9a24cca1a84fddefa845d9943f7abc12281a1",
+      "computedHash": "bef03bc0e2a28b03411e2fe35fb603b99fd142cd5d9a11fdcfce0541d583c1f2",
+      "installMode": "copy",
+      "skillPath": "skills/crm-data-hygiene/SKILL.md",
+      "source": "manypicom/sales-skills",
+      "sourceType": "github"
+    },
+    "customer-research": {
+      "commit": "52e78c716af775e50b80f72025413872aa0b09b5",
+      "computedHash": "8acf4898d060811ac99940b75f47293fe37b1f8da4ecdf81aa2511618587d5bb",
+      "installMode": "copy",
+      "skillPath": "skills/customer-research/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "email-verification": {
+      "commit": "6ac9a24cca1a84fddefa845d9943f7abc12281a1",
+      "computedHash": "edc9fba0265f1c12238343c09c83832b1f92fbae54d78b708e52bf325ecbde36",
+      "installMode": "copy",
+      "skillPath": "skills/email-verification/SKILL.md",
+      "source": "manypicom/sales-skills",
+      "sourceType": "github"
+    },
+    "enrich-lead": {
+      "commit": "1378a50024342aadee5ff542e1bb09156bcccffb",
+      "computedHash": "5e10e57a95a375370cb5faab7114235d1db29cc56a094686858b3e9dbdff84a8",
+      "installMode": "copy",
+      "skillPath": "skills/enrich-lead/SKILL.md",
+      "source": "firecrawl/firecrawl-claude-plugin",
+      "sourceType": "github"
+    },
+    "find-leads": {
+      "commit": "1378a50024342aadee5ff542e1bb09156bcccffb",
+      "computedHash": "1d4e973cc32e74a3facbf33243a038ca1aa426070fbff7e0b2e4ee2f6c8b6bbf",
+      "installMode": "copy",
+      "skillPath": "skills/find-leads/SKILL.md",
+      "source": "firecrawl/firecrawl-claude-plugin",
+      "sourceType": "github"
+    },
+    "firecrawl": {
+      "commit": "1378a50024342aadee5ff542e1bb09156bcccffb",
+      "computedHash": "2a886ad59ab37f4f824cc071ce9fdf154d0a627fb7c41fea1a1b408f70e70f97",
+      "installMode": "copy",
+      "skillPath": "skills/firecrawl/SKILL.md",
+      "source": "firecrawl/firecrawl-claude-plugin",
+      "sourceType": "github"
+    },
+    "firecrawl-agent": {
+      "commit": "611c708633301d6b9db2999787b1feacff109076",
+      "computedHash": "4d6805cf9bcc476bf7f5c318f8e535e7d870ddbdb7dfd24d1118a8007e5c1ca8",
+      "installMode": "copy",
+      "skillPath": "skills/core/firecrawl-agent/SKILL.md",
+      "source": "firecrawl/skills",
+      "sourceType": "github"
+    },
+    "firecrawl-company-directories": {
+      "commit": "611c708633301d6b9db2999787b1feacff109076",
+      "computedHash": "cf8fce1d0ec1fe99512fcbc777645a7590ed0e97d88a122435dd8d81575c87c6",
+      "installMode": "copy",
+      "skillPath": "skills/workflows/firecrawl-company-directories/SKILL.md",
+      "source": "firecrawl/skills",
+      "sourceType": "github"
+    },
+    "firecrawl-crawl": {
+      "commit": "611c708633301d6b9db2999787b1feacff109076",
+      "computedHash": "c81687665629f868fa8261568724bbfa3d7fd02e32efeac6f23a8a6ef0755d33",
+      "installMode": "copy",
+      "skillPath": "skills/core/firecrawl-crawl/SKILL.md",
+      "source": "firecrawl/skills",
+      "sourceType": "github"
+    },
+    "firecrawl-deep-research": {
+      "commit": "1378a50024342aadee5ff542e1bb09156bcccffb",
+      "computedHash": "f7b55cfb63396fd2c9c77f7fc93b30626d1f1e8ddf624f77aad6343e2275d5ad",
+      "installMode": "copy",
+      "skillPath": "skills/firecrawl-deep-research/SKILL.md",
+      "source": "firecrawl/firecrawl-claude-plugin",
+      "sourceType": "github"
+    },
+    "firecrawl-map": {
+      "commit": "611c708633301d6b9db2999787b1feacff109076",
+      "computedHash": "420f8f42a2ff170be77d84c290ae270479166bd36231c816bc07f1a2991035e9",
+      "installMode": "copy",
+      "skillPath": "skills/core/firecrawl-map/SKILL.md",
+      "source": "firecrawl/skills",
+      "sourceType": "github"
+    },
+    "firecrawl-scrape": {
+      "commit": "611c708633301d6b9db2999787b1feacff109076",
+      "computedHash": "50ef166f469a3c12fe7161e7f2d7630c6bf40069bb791ae971923510bf5660d9",
+      "installMode": "copy",
+      "skillPath": "skills/core/firecrawl-scrape/SKILL.md",
+      "source": "firecrawl/skills",
+      "sourceType": "github"
+    },
+    "funding-news-signals": {
+      "commit": "6ac9a24cca1a84fddefa845d9943f7abc12281a1",
+      "computedHash": "55b3e8484e37b226aff9529739314aa838885d56a255776b3c3bf47b4ac7e798",
+      "installMode": "copy",
+      "skillPath": "skills/funding-news-signals/SKILL.md",
+      "source": "manypicom/sales-skills",
+      "sourceType": "github"
+    },
+    "icp-definition": {
+      "commit": "6ac9a24cca1a84fddefa845d9943f7abc12281a1",
+      "computedHash": "a65391e7e0ceecab07745c051d0644b51e7dca3eab5e8b6f1c01acfc0fd4d2f3",
+      "installMode": "copy",
+      "skillPath": "skills/icp-definition/SKILL.md",
+      "source": "manypicom/sales-skills",
+      "sourceType": "github"
+    },
+    "job-posting-signals": {
+      "commit": "6ac9a24cca1a84fddefa845d9943f7abc12281a1",
+      "computedHash": "77c3ca7bee16c1fd0c13220d507480462a4aa42a408168d31598b4d5966a22d0",
+      "installMode": "copy",
+      "skillPath": "skills/job-posting-signals/SKILL.md",
+      "source": "manypicom/sales-skills",
+      "sourceType": "github"
+    },
+    "job-postings": {
+      "commit": "1378a50024342aadee5ff542e1bb09156bcccffb",
+      "computedHash": "08de1a8081a593783ef3738931afcba2a662b5b632ab78bb8d2379e09c106e0f",
+      "installMode": "copy",
+      "skillPath": "skills/job-postings/SKILL.md",
+      "source": "firecrawl/firecrawl-claude-plugin",
+      "sourceType": "github"
+    },
+    "lead-enrichment": {
+      "commit": "6ac9a24cca1a84fddefa845d9943f7abc12281a1",
+      "computedHash": "60ed055264df9962468b765b88493d28f2e3647196bffea201e1cf3617aa60bd",
+      "installMode": "copy",
+      "skillPath": "skills/lead-enrichment/SKILL.md",
+      "source": "manypicom/sales-skills",
+      "sourceType": "github"
+    },
+    "lead-scoring-qualification": {
+      "commit": "6ac9a24cca1a84fddefa845d9943f7abc12281a1",
+      "computedHash": "f16077dbdeffdcba5ee00b9c4758de0cdad89060d7796b48f33cde9702ce0898",
+      "installMode": "copy",
+      "skillPath": "skills/lead-scoring-qualification/SKILL.md",
+      "source": "manypicom/sales-skills",
+      "sourceType": "github"
+    },
+    "lead-sourcing": {
+      "commit": "6ac9a24cca1a84fddefa845d9943f7abc12281a1",
+      "computedHash": "328f751d9cd74401ae08838777ad5c06d0198499fd44fe182b737e481ac92e01",
+      "installMode": "copy",
+      "skillPath": "skills/lead-sourcing/SKILL.md",
+      "source": "manypicom/sales-skills",
+      "sourceType": "github"
+    },
+    "linkedin-prospecting": {
+      "commit": "6ac9a24cca1a84fddefa845d9943f7abc12281a1",
+      "computedHash": "7baabbaba8352c372ea10bd8ab92bb5952ac0cf9a025eef2807c38e3ba32a745",
+      "installMode": "copy",
+      "skillPath": "skills/linkedin-prospecting/SKILL.md",
+      "source": "manypicom/sales-skills",
+      "sourceType": "github"
+    },
+    "news-coverage": {
+      "commit": "1378a50024342aadee5ff542e1bb09156bcccffb",
+      "computedHash": "0caa83ee31b70c96e4fe32d195019b395dceb9ff0c0c77796b9f04df3c5a10ba",
+      "installMode": "copy",
+      "skillPath": "skills/news-coverage/SKILL.md",
+      "source": "firecrawl/firecrawl-claude-plugin",
+      "sourceType": "github"
+    },
+    "outbound-compliance": {
+      "commit": "6ac9a24cca1a84fddefa845d9943f7abc12281a1",
+      "computedHash": "e57b9a99b7ca37d848b0535f394e544ac4df789afdedd773539a5be86d4523c3",
+      "installMode": "copy",
+      "skillPath": "skills/outbound-compliance/SKILL.md",
+      "source": "manypicom/sales-skills",
+      "sourceType": "github"
+    },
+    "prospecting": {
+      "commit": "52e78c716af775e50b80f72025413872aa0b09b5",
+      "computedHash": "7b6279f7827ee3918499cc7c9725e5ee3ee7b9fb3af6b060197fce954b083ccf",
+      "installMode": "copy",
+      "skillPath": "skills/prospecting/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "reverse-engineer-marketing": {
+      "commit": "52e78c716af775e50b80f72025413872aa0b09b5",
+      "computedHash": "fefe16a4bc1c232976fb49bc03be46c9d4d566a7b9991494cfcef651c3ab8f9a",
+      "installMode": "copy",
+      "skillPath": "skills/reverse-engineer-marketing/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "suppression-list-management": {
+      "commit": "6ac9a24cca1a84fddefa845d9943f7abc12281a1",
+      "computedHash": "d818591d36083080f331f2f82086a34e18cfb636a3d5cd41807641aa54f45143",
+      "installMode": "copy",
+      "skillPath": "skills/suppression-list-management/SKILL.md",
+      "source": "manypicom/sales-skills",
+      "sourceType": "github"
+    },
+    "web-scraping-lead-data": {
+      "commit": "6ac9a24cca1a84fddefa845d9943f7abc12281a1",
+      "computedHash": "f175674d5f12e3118f99b6f67b2754ddedecb289254f0b6e688f3708cebaa612",
+      "installMode": "copy",
+      "skillPath": "skills/web-scraping-lead-data/SKILL.md",
+      "source": "manypicom/sales-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

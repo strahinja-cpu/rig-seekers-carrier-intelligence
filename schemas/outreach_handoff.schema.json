@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rig-seekers/outreach-handoff/1.0",
+  "title": "Outreach handoff",
+  "description": "Contract between rig-seekers-carrier-intelligence (producer) and rig-seekers-carrier-outreach (consumer). Only human-approved, unsuppressed leads with a currently verified contact appear here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "data_label", "generated_on", "producer", "leads"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "data_label": {"enum": ["live", "test"], "description": "The consumer MUST refuse to send anything when this is 'test'."},
+    "generated_on": {"$ref": "#/$defs/date"},
+    "producer": {"const": "rig-seekers-carrier-intelligence"},
+    "leads": {"type": "array", "items": {"$ref": "#/$defs/lead"}}
+  },
+  "$defs": {
+    "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "url": {"type": "string", "pattern": "^https?://"},
+    "text_or_null": {"type": ["string", "null"]},
+    "lead": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lead_id", "company", "contacts", "facts", "agency_compatibility", "outreach", "priority", "approval", "last_researched", "suppression_checked_on"],
+      "properties": {
+        "lead_id": {"type": "string", "description": "Stable id. Send it back with the outcome."},
+        "company": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["legal_name", "usdot", "state", "fleet"],
+          "properties": {
+            "legal_name": {"type": "string"}, "dba_name": {"$ref": "#/$defs/text_or_null"},
+            "usdot": {"type": ["integer", "null"]}, "dockets": {"type": "array", "items": {"type": "string"}},
+            "website": {"$ref": "#/$defs/text_or_null"}, "city": {"$ref": "#/$defs/text_or_null"}, "state": {"$ref": "#/$defs/text_or_null"},
+            "trailer_types": {"type": "array", "items": {"type": "string"}, "description": "Confirmed only"},
+            "operating_models": {"type": "array", "items": {"type": "string"}, "description": "Confirmed only"},
+            "fleet": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["power_units", "category", "source", "reported_date"],
+              "properties": {"power_units": {"type": ["integer", "null"]}, "category": {"$ref": "#/$defs/text_or_null"},
+                "source": {"$ref": "#/$defs/text_or_null"}, "reported_date": {"$ref": "#/$defs/text_or_null"}}
+            }
+          }
+        },
+        "contacts": {
+          "type": "array", "minItems": 1, "maxItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["full_name", "title", "role", "email", "email_status", "email_ok_to_send", "employment_verified_on", "evidence_url"],
+            "properties": {
+              "full_name": {"type": "string"}, "title": {"type": "string"}, "role": {"enum": ["primary", "secondary"]},
+              "relevance": {"type": "string"},
+              "email": {"$ref": "#/$defs/text_or_null"},
+              "email_status": {"type": "string"},
+              "email_ok_to_send": {"type": "boolean", "description": "The consumer MUST NOT email when false."},
+              "phone": {"$ref": "#/$defs/text_or_null"}, "profile_url": {"$ref": "#/$defs/text_or_null"},
+              "employment_verified_on": {"$ref": "#/$defs/date"}, "evidence_url": {"$ref": "#/$defs/url"}
+            }
+          }
+        },
+        "facts": {
+          "type": "array", "minItems": 1,
+          "description": "CONFIRMED statements that may be used in an email.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "statement", "last_seen", "source_url"],
+            "properties": {"type": {"type": "string"}, "statement": {"type": "string"}, "excerpt": {"$ref": "#/$defs/text_or_null"},
+              "published_date": {"$ref": "#/$defs/text_or_null"}, "last_seen": {"$ref": "#/$defs/date"}, "source_url": {"$ref": "#/$defs/url"}}
+          }
+        },
+        "agency_compatibility": {"enum": ["confirmed_yes", "possible", "unknown", "possible_no"]},
+        "outreach": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["angle", "do_not_say"],
+          "properties": {"angle": {"type": "string"}, "do_not_say": {"type": "array", "items": {"type": "string"}}}
+        },
+        "priority": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["score", "tier"],
+          "properties": {"score": {"type": "integer", "minimum": 0, "maximum": 100}, "tier": {"enum": ["A", "B", "C", "D"]}}
+        },
+        "approval": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["approved_by", "approved_on"],
+          "properties": {"approved_by": {"type": "string"}, "approved_on": {"$ref": "#/$defs/date"}, "note": {"$ref": "#/$defs/text_or_null"}}
+        },
+        "last_researched": {"$ref": "#/$defs/date"},
+        "suppression_checked_on": {"$ref": "#/$defs/date"}
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "carrier-intel"
+version = "1.0.0"
+description = "Carrier intelligence for CDL-A recruiting business development (Rig Seekers LLC)"
+requires-python = ">=3.10"
+dependencies = ["PyYAML>=6.0", "requests>=2.31", "jsonschema>=4.20"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+carrier-intel = "carrier_intel.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

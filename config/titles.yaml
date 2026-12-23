@@ -1,0 +1,15 @@
+# Who to look for, by fleet size. Order = preference. Matched case-insensitively.
+version: 1
+by_fleet:
+  - max_power_units: 149
+    primary:   [owner, president, ceo, chief executive, general manager, recruiting manager, director of recruiting]
+    secondary: [vp of operations, coo, chief operating, operations manager, safety director, hr director, recruiter]
+    why: Smaller fleets - the owner or president usually approves outside vendors.
+  - max_power_units: 499
+    primary:   [vp of recruiting, director of driver recruiting, director of recruiting, head of recruiting, recruiting manager, vp of operations, coo]
+    secondary: [president, ceo, general manager, hr director, director of human resources, vp of human resources, talent acquisition]
+    why: Mid-size fleets - a recruiting leader owns the driver budget, executives sign off.
+  - max_power_units: null
+    primary:   [vp of recruiting, vp of driver recruiting, director of driver recruiting, director of recruiting, head of recruiting, talent acquisition director, director of talent acquisition]
+    secondary: [procurement, vendor manager, vp of human resources, hr director, vp of operations, recruiting manager]
+    why: Large fleets - recruiting leadership plus vendor / procurement approval.

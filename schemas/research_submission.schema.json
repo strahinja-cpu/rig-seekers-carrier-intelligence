@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rig-seekers/research-submission/1.0",
+  "title": "Research submission",
+  "description": "What a research skill writes after investigating ONE carrier. Every claim carries its own source URL and date. Load it with: python -m carrier_intel ingest <file>",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "data_label", "researched_on", "carrier"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "data_label": {"enum": ["live", "test"], "description": "test = fictional. The two can never share a database."},
+    "researched_on": {"$ref": "#/$defs/date"},
+    "carrier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["legal_name"],
+      "properties": {
+        "usdot": {"type": ["integer", "null"], "minimum": 1},
+        "docket": {"type": ["string", "null"], "pattern": "^(MC|MX|FF)[0-9]+$"},
+        "legal_name": {"type": "string", "minLength": 2},
+        "dba_name": {"type": ["string", "null"]},
+        "hq_city": {"type": ["string", "null"]},
+        "hq_state": {"type": ["string", "null"], "pattern": "^[A-Z]{2}$"},
+        "website": {"type": ["string", "null"], "pattern": "^https?://"},
+        "website_source_url": {"$ref": "#/$defs/nullable_url"},
+        "fleet_claims": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["power_units", "source_url", "source_type"],
+            "properties": {
+              "power_units": {"type": "integer", "minimum": 1},
+              "source_url": {"$ref": "#/$defs/url"},
+              "source_type": {"$ref": "#/$defs/source_type"},
+              "reported_date": {"$ref": "#/$defs/nullable_date"}
+            }
+          }
+        },
+        "facts": {
+          "type": "array",
+          "description": "Trailer types, operating models, driver types and terminals.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "value", "evidence_level", "source_url"],
+            "properties": {
+              "kind": {"enum": ["trailer_type", "operating_model", "driver_type", "location"]},
+              "value": {"type": "string", "minLength": 1},
+              "evidence_level": {"$ref": "#/$defs/evidence_level"},
+              "source_url": {"$ref": "#/$defs/url"}
+            }
+          }
+        }
+      }
+    },
+    "signals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "evidence_level", "verification_method", "summary", "source_url", "source_type"],
+        "properties": {
+          "type": {"type": "string", "description": "One of the types in config/signals.yaml"},
+          "evidence_level": {"$ref": "#/$defs/evidence_level"},
+          "verification_method": {"$ref": "#/$defs/method"},
+          "summary": {"type": "string", "minLength": 10, "maxLength": 600},
+          "excerpt": {"type": ["string", "null"], "maxLength": 400, "description": "Short exact quote from the source"},
+          "source_url": {"$ref": "#/$defs/url"},
+          "source_type": {"$ref": "#/$defs/source_type"},
+          "published_date": {"$ref": "#/$defs/nullable_date"},
+          "region": {"type": ["string", "null"]},
+          "state": {"enum": ["open", "closed"], "default": "open"}
+        }
+      }
+    },
+    "contacts": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["full_name", "title", "role", "relevance", "employment_status", "evidence_url", "verification_method"],
+        "properties": {
+          "full_name": {"type": "string", "pattern": "\\S+\\s+\\S+"},
+          "title": {"type": "string", "minLength": 2},
+          "role": {"enum": ["primary", "secondary", "other"]},
+          "relevance": {"type": "string", "minLength": 10, "description": "Why this person can decide on or influence hiring vendors"},
+          "profile_url": {"$ref": "#/$defs/nullable_url"},
+          "employment_status": {"enum": ["verified_current", "unverified", "former"]},
+          "evidence_url": {"$ref": "#/$defs/url"},
+          "verification_method": {"$ref": "#/$defs/method"},
+          "business_email": {"type": ["string", "null"], "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"},
+          "email_status": {"enum": ["none", "verified", "published", "catch_all", "risky", "unverified", "guessed", "invalid"]},
+          "email_source": {"type": ["string", "null"], "description": "Provider name or the page URL where the address is published"},
+          "business_phone": {"type": ["string", "null"]},
+          "phone_source_url": {"$ref": "#/$defs/nullable_url"}
+        }
+      }
+    },
+    "affiliations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["related_name", "relationship", "status", "basis"],
+        "properties": {
+          "related_name": {"type": "string"},
+          "related_usdot": {"type": ["integer", "null"]},
+          "relationship": {"enum": ["parent", "subsidiary", "sister", "possible_affiliate"]},
+          "status": {"enum": ["verified", "unverified"]},
+          "basis": {"type": "string", "minLength": 5},
+          "source_url": {"$ref": "#/$defs/nullable_url"},
+          "verification_method": {"$ref": "#/$defs/method"}
+        }
+      }
+    },
+    "not_found": {"type": "array", "items": {"type": "string"}, "description": "What was looked for and not found. Say so instead of guessing."},
+    "notes": {"type": ["string", "null"]}
+  },
+  "$defs": {
+    "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "nullable_date": {"anyOf": [{"$ref": "#/$defs/date"}, {"type": "null"}]},
+    "url": {"type": "string", "pattern": "^https?://[^\\s]+$"},
+    "nullable_url": {"anyOf": [{"$ref": "#/$defs/url"}, {"type": "null"}]},
+    "evidence_level": {"enum": ["confirmed", "inferred"], "description": "confirmed = the source states it. inferred = we concluded it."},
+    "method": {"enum": ["page_read", "api", "manual", "search_excerpt"], "description": "search_excerpt = only a search result was seen, the page itself was not read"},
+    "source_type": {"enum": ["fmcsa", "carrier_website", "carrier_careers_page", "job_board", "linkedin", "facebook", "news", "press_release", "directory", "business_data_provider", "other"]}
+  }
+}

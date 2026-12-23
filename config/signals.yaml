@@ -1,0 +1,26 @@
+# Every signal type the system accepts, its scoring component and points before
+# recency / inferred adjustments. Each type counts once per carrier (strongest evidence).
+version: 1
+types:
+  # --- hiring activity (component max 25) ---
+  active_cdl_a_job:            {component: hiring_signals, points: 8,  label: "Active CDL-A driver job"}
+  multiple_campaigns:          {component: hiring_signals, points: 6,  label: "Several hiring campaigns at once"}
+  renewed_vacancy:             {component: hiring_signals, points: 5,  label: "Driver vacancy repeatedly renewed"}
+  internal_recruiter_job:      {component: hiring_signals, points: 6,  label: "Hiring an internal driver recruiter"}
+  recruiting_manager_job:      {component: hiring_signals, points: 6,  label: "Recruiting manager vacancy"}
+  incentive_change:            {component: hiring_signals, points: 4,  label: "Recruitment incentive change"}
+  sign_on_bonus:               {component: hiring_signals, points: 4,  label: "Sign-on bonus advertised"}
+  referral_bonus:              {component: hiring_signals, points: 3,  label: "Driver referral bonus advertised"}
+  recruiting_difficulty:       {component: hiring_signals, points: 7,  label: "Public statement about difficulty recruiting"}
+  # --- agency compatibility (component max 25) ---
+  agency_invitation:           {component: agency_compatibility, points: 25, label: "Invites recruiting agencies to partner"}
+  uses_recruiting_agency:      {component: agency_compatibility, points: 18, label: "Uses a third-party recruiting agency"}
+  uses_independent_recruiters: {component: agency_compatibility, points: 18, label: "Uses independent recruiters"}
+  no_agency_policy:            {component: agency_compatibility, points: 0,  label: "Does not accept outside recruiters"}
+  # --- expansion / triggers (component max 10) ---
+  fleet_expansion:             {component: expansion, points: 7, label: "Fleet expansion / new trucks"}
+  new_terminal:                {component: expansion, points: 7, label: "New terminal"}
+  new_dedicated_contract:      {component: expansion, points: 7, label: "New dedicated contract"}
+  new_hiring_region:           {component: expansion, points: 5, label: "Hiring in a new region"}
+  acquisition:                 {component: expansion, points: 4, label: "Acquisition or merger"}
+  fmcsa_fleet_increase:        {component: expansion, points: 3, label: "FMCSA-reported fleet went up between filings"}

@@ -1,0 +1,59 @@
+# Ideal Carrier Profile for Rig Seekers LLC. Edit this file to change who we target.
+# After editing, run:  python -m carrier_intel qualify   (and then: score)
+version: 1
+
+company:
+  name: Rig Seekers LLC
+  website: https://rigseekers.com
+  recruiting_network: https://network.rigseekers.com
+  service: External CDL-A truck driver recruitment
+
+fleet:
+  min_power_units: 70          # carriers below this are excluded unless a manual exception exists
+  max_power_units: null        # null = no upper limit
+  # FMCSA fleet numbers are self-reported on form MCS-150. Older than this => "review".
+  stale_after_months: 24
+  # CDL-A work means tractors. If tractors are a smaller share of trucks than this => "review".
+  min_tractor_share: 0.5
+  categories:                  # label, lowest, highest (null = open ended)
+    - ["70-149", 70, 149]
+    - ["150-299", 150, 299]
+    - ["300-499", 300, 499]
+    - ["500-999", 500, 999]
+    - ["1000+", 1000, null]
+
+geography:
+  countries: [US]
+  states: []                   # empty = nationwide; or e.g. [TX, OK, AR]
+
+operating:
+  # Trailer types and models we recruit for. These must come from evidence, not guesses.
+  trailer_types: [dry_van, reefer, flatbed, step_deck, conestoga]
+  models: [dedicated, otr, regional, local]
+  driver_types: [company, lease, team, owner_operator]
+
+classification:
+  active_status_codes: [A]
+  # Text looked for in the FMCSA "classdef" column. At least one is required.
+  for_hire_terms: ["AUTHORIZED FOR HIRE", "EXEMPT FOR HIRE"]
+  max_bus_share: 0.2           # more buses than this share of the fleet => passenger carrier, excluded
+
+names:
+  # Case-insensitive regular expressions matched against legal name and DBA.
+  exclude:                     # not carriers we can recruit for
+    - '\bstaffing\b'
+    - '\bdriver leasing\b'
+    - '\bemployment (agency|services)\b'
+    - '\bpersonnel services\b'
+  review:                      # often not CDL-A over-the-road work; a person should look
+    - '\b(charter|coach(es)?|bus lines?|motorcoach|school)\b'
+    - '\b(ready[- ]?mix|concrete|redi[- ]?mix)\b'
+    - '\b(waste|sanitation|disposal|recycling)\b'
+    - '\b(moving|movers|van lines|relocation)\b'
+    - '\b(towing|wrecker)\b'
+    - '\b(brokerage|broker|freight forward)'
+    - '\b(rental|rentals)\b'
+    - '\b(county|city of|state of|university)\b'
+
+# Manual exceptions are stored in the database, not here, because this repository is public:
+#   python -m carrier_intel exception add --usdot 123 --reason "..." --evidence-url https://... --by "Your name"
